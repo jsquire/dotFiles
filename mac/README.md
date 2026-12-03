@@ -60,7 +60,9 @@ already present.
 
 * Ghostty
 * 1Password
+* Itsycal
 * Karabiner-Elements
+* Keka
 * LinearMouse
 * Microsoft Edge
 * Microsoft 365
@@ -88,6 +90,20 @@ Default Terminal App**.
 
 Zed is configured for local editing with client telemetry and AI disabled.
 Signing in and enabling hosted services remain manual decisions.
+
+### Calendar and Archives
+
+The Applications phase installs Itsycal and Keka through Homebrew when absent.
+It registers Itsycal to open at login and applies the tracked Itsycal display
+preferences only when each preference has not already been set. Existing
+preferences are left unchanged, including when `--force` is used.
+
+The bootstrap registers and enables Keka's Finder extension. If registration
+or enablement fails, open Keka and enable **Keka Finder Integration** under
+**System Settings > General > Login Items & Extensions > Finder Extensions**.
+Keka's own Finder integration settings and monitored folders may also need to
+be configured in Keka. Those settings are not copied from this machine. The
+standard Finder **Compress** action uses macOS, not Keka.
 
 ### Keyboard and Mouse
 

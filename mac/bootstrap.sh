@@ -206,38 +206,93 @@ install_microsoft_office() {
     brew install --cask microsoft-office
 }
 
-register_linearmouse_login() {
+register_application_login() {
+    local name="$1"
     local application
 
-    if [ -d "/Applications/LinearMouse.app" ]; then
-        application="/Applications/LinearMouse.app"
-    elif [ -d "$HOME/Applications/LinearMouse.app" ]; then
-        application="$HOME/Applications/LinearMouse.app"
+    if [ -d "/Applications/$name.app" ]; then
+        application="/Applications/$name.app"
+    elif [ -d "$HOME/Applications/$name.app" ]; then
+        application="$HOME/Applications/$name.app"
     else
-        echo "ERROR: LinearMouse.app was not found for login registration." >&2
+        echo "ERROR: $name.app was not found for login registration." >&2
         return 1
     fi
 
-    if ! osascript - "$application" <<'APPLESCRIPT'
+    if ! osascript - "$application" "$name" <<'APPLESCRIPT'
 on run argv
     set appPath to item 1 of argv
+    set appName to item 2 of argv
     tell application "System Events"
         repeat with existingItem in login items
             if path of existingItem is appPath then return
-            if name of existingItem is "LinearMouse" or name of existingItem is "LinearMouse.app" then
-                error "An existing LinearMouse login item points to a different path."
+            if name of existingItem is appName or name of existingItem is (appName & ".app") then
+                error "An existing login item points to a different path."
             end if
         end repeat
         make login item at end with properties {path:appPath, hidden:false}
         repeat with existingItem in login items
             if path of existingItem is appPath then return
         end repeat
-        error "LinearMouse login item was not registered."
+        error "Login item was not registered."
     end tell
 end run
 APPLESCRIPT
     then
-        echo "ERROR: could not register LinearMouse at login. Allow System Events automation or add it in System Settings, then retry." >&2
+        echo "ERROR: could not register $name at login. Allow System Events automation or add it in System Settings, then retry." >&2
+        return 1
+    fi
+}
+
+configure_itsycal() {
+    local domain="com.mowglii.ItsycalApp"
+    local key type value
+
+    while read -r key type value; do
+        if ! defaults read "$domain" "$key" &>/dev/null; then
+            defaults write "$domain" "$key" "-$type" "$value"
+        fi
+    done <<'EOF'
+HideIcon bool false
+HighlightedDOWs int 62
+MenuBarIconType int 2
+ShowEventDays int 7
+SizePreference int 2
+EOF
+}
+
+enable_keka_finder_extension() {
+    local identifier="com.aone.keka.KekaFinderIntegration"
+    local extension application
+
+    extension=$(pluginkit -m -i "$identifier")
+    if [ -z "$extension" ]; then
+        if [ -d "/Applications/Keka.app" ]; then
+            application="/Applications/Keka.app"
+        elif [ -d "$HOME/Applications/Keka.app" ]; then
+            application="$HOME/Applications/Keka.app"
+        else
+            echo "ERROR: Keka.app was not found for Finder integration." >&2
+            return 1
+        fi
+        if ! pluginkit -a "$application/Contents/PlugIns/KekaFinderIntegration.appex"; then
+            echo "ERROR: could not register Keka Finder integration." >&2
+            return 1
+        fi
+        extension=$(pluginkit -m -i "$identifier")
+        if [ -z "$extension" ]; then
+            echo "ERROR: Keka Finder integration is not registered. Open Keka and enable its Finder extension in System Settings." >&2
+            return 1
+        fi
+    fi
+
+    if ! pluginkit -e use -i "$identifier"; then
+        echo "ERROR: could not enable Keka Finder integration." >&2
+        return 1
+    fi
+    extension=$(pluginkit -m -i "$identifier")
+    if ! printf '%s\n' "$extension" | grep -Eq '^\+[[:space:]]+com\.aone\.keka\.KekaFinderIntegration'; then
+        echo "ERROR: Keka Finder integration was not enabled. Check System Settings and retry." >&2
         return 1
     fi
 }
@@ -250,6 +305,8 @@ if [ "$INSTALL_APPLICATIONS" = true ]; then
     install_application 1password "1Password.app"
     install_application linearmouse "LinearMouse.app"
     install_application karabiner-elements "Karabiner-Elements.app"
+    install_application itsycal "Itsycal.app"
+    install_application keka "Keka.app"
     install_application visual-studio-code "Visual Studio Code.app"
     install_application zed "Zed.app"
     install_application microsoft-edge "Microsoft Edge.app"
@@ -265,7 +322,10 @@ if [ "$INSTALL_APPLICATIONS" = true ]; then
         input_args+=(--force)
     fi
     bash "$SCRIPT_DIR/install-input-config.sh" "${input_args[@]}"
-    register_linearmouse_login
+    configure_itsycal
+    register_application_login "LinearMouse"
+    register_application_login "Itsycal"
+    enable_keka_finder_extension
 
     echo "Opening Karabiner-Elements to set up its background services."
     if [ -d "/Applications/Karabiner-Elements.app" ]; then
