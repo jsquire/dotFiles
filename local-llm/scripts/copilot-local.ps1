@@ -258,6 +258,14 @@ if (-not $selRemote) {
 
 # ── Flags: MCP (imagegen only on image profiles), git-safety, office skill ────
 $mcpFlags = if ($mcpKeep) { @() } else { @('--disable-mcp-server', 'imagegen-mcp') }
+# Local image profiles run an 8B model whose prompt cap is ~24K tokens. Copilot's default tool definitions
+# alone cost ~13K, so with the system prompt the session is blocked as "static context exceeds budget".
+# Expose only the tools the image workflow needs. Server picks keep the full tool set.
+if ($mcpKeep -and -not $selRemote) {
+    $imageTools = @('view', 'create', 'powershell', 'imagegen-mcp-generate_image', 'imagegen-mcp-imagegen_status')
+    if ($imageBackend -eq 'qwen-image-2.1-turbo') { $imageTools += 'imagegen-mcp-edit_image' }
+    $mcpFlags = @('--disable-builtin-mcps', '--available-tools') + $imageTools
+}
 # Point the imagegen MCP tool at the selected environment's image server (the mcp-config expands
 # ${COPILOT_MCP_IMAGEGEN_HOST}): local -> localhost, server -> the squire-server.
 $env:COPILOT_MCP_IMAGEGEN_HOST = if ($selRemote) { $SquireIp } else { "127.0.0.1" }
