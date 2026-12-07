@@ -64,6 +64,7 @@ already present.
 * Karabiner-Elements
 * Keka
 * LinearMouse
+* Microsoft Copilot
 * Microsoft Edge
 * Microsoft 365
 * OneDrive

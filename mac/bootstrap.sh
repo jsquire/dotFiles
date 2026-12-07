@@ -149,6 +149,7 @@ install_application() {
     local cask="$1"
     local application="$2"
 
+    # Preserve apps installed outside Homebrew rather than replacing or adopting them.
     if application_exists "$application"; then
         echo "$application is already installed. Homebrew installation skipped."
         return
@@ -181,6 +182,7 @@ install_mas_application() {
 }
 
 install_font() {
+    # Fonts installed outside Homebrew do not have an application bundle to check.
     if compgen -G "$HOME/Library/Fonts/Caskaydia*Mono*Nerd*" >/dev/null ||
        brew list --cask font-caskaydia-mono-nerd-font &>/dev/null; then
         echo "Caskaydia Mono Nerd Font is already installed."
@@ -191,6 +193,7 @@ install_font() {
 }
 
 install_microsoft_office() {
+    # The Office cask installs multiple apps; skip it only when the core suite exists.
     if application_exists "Microsoft Word.app" &&
        application_exists "Microsoft Excel.app" &&
        application_exists "Microsoft PowerPoint.app"; then
@@ -204,6 +207,17 @@ install_microsoft_office() {
     fi
 
     brew install --cask microsoft-office
+}
+
+install_microsoft_copilot() {
+    # The renamed app may still be installed under its former Microsoft 365 name.
+    if application_exists "Microsoft Copilot.app" ||
+       application_exists "Microsoft 365 Copilot.app"; then
+        echo "Microsoft Copilot is already installed. Homebrew installation skipped."
+        return
+    fi
+
+    install_application microsoft-copilot "Microsoft Copilot.app"
 }
 
 register_application_login() {
@@ -297,6 +311,7 @@ enable_keka_finder_extension() {
     fi
 }
 
+# Keep command-line packages unconditional and GUI casks in the skippable phase.
 brew bundle --file="$SCRIPT_DIR/Brewfile"
 
 if [ "$INSTALL_APPLICATIONS" = true ]; then
@@ -310,6 +325,7 @@ if [ "$INSTALL_APPLICATIONS" = true ]; then
     install_application visual-studio-code "Visual Studio Code.app"
     install_application zed "Zed.app"
     install_application microsoft-edge "Microsoft Edge.app"
+    install_microsoft_copilot
     install_application onedrive "OneDrive.app"
     install_application slack "Slack.app"
     install_application windows-app "Windows App.app"
