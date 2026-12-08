@@ -67,6 +67,7 @@ already present.
 * Microsoft Copilot
 * Microsoft Edge
 * Microsoft 365
+* NewFile
 * OneDrive
 * Slack
 * Visual Studio Code
@@ -105,6 +106,15 @@ or enablement fails, open Keka and enable **Keka Finder Integration** under
 Keka's own Finder integration settings and monitored folders may also need to
 be configured in Keka. Those settings are not copied from this machine. The
 standard Finder **Compress** action uses macOS, not Keka.
+
+### Finder New File
+
+The Applications phase installs NewFile from its third-party Homebrew tap.
+Open NewFile once, then enable its extension in **System Settings > General >
+Login Items & Extensions**. On macOS 27, find it under **Extensions > By
+Category > File Providers**. NewFile's Finder toolbar button can also be added
+through **View > Customize Toolbar**. Its right-click menu may not appear in
+iCloud Drive folders, but the toolbar button is available there.
 
 ### Keyboard and Mouse
 

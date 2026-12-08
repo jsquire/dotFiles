@@ -322,6 +322,7 @@ if [ "$INSTALL_APPLICATIONS" = true ]; then
     install_application karabiner-elements "Karabiner-Elements.app"
     install_application itsycal "Itsycal.app"
     install_application keka "Keka.app"
+    install_application mariusgm/newfile/newfile "NewFile.app"
     install_application visual-studio-code "Visual Studio Code.app"
     install_application zed "Zed.app"
     install_application microsoft-edge "Microsoft Edge.app"
