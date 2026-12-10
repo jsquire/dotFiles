@@ -37,7 +37,8 @@ copilot_budget() {
 }
 
 # -- copilot: production menu (page 1) -------------------------------------------------------
-assert_eq "copilot prod 1 heavy 192K"   "147456/16384" "$(copilot_budget "$(printf '1\n1')")"
+assert_eq "copilot prod 1 heavy 256K"   "196608/16384" "$(copilot_budget "$(printf '1\n1')")"
+assert_eq "copilot prod 10 heavy alt 192K" "147456/16384" "$(copilot_budget "$(printf '1\n10')")"
 assert_eq "copilot prod 2 coder 144K"   "110592/16384" "$(copilot_budget "$(printf '1\n2')")"
 assert_eq "copilot prod 6 agentic 128K" "98304/16384"  "$(copilot_budget "$(printf '1\n6')")"
 # The regression case: an 8B at 32768 must not be handed the old 51200 prompt cap.

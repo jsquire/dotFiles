@@ -4,6 +4,7 @@
   "tier": "5090",
 
   "registry": {
+    "qwen4-35b-256k":        { "label": "Qwen4 35B-A3B",                       "ctx": 262144 },
     "qwen38-27b-192k":       { "label": "Qwen3.8 27B",                         "ctx": 196608 },
     "qwen36-35b-256k":       { "label": "Qwen3.6 35B-A3B",                     "ctx": 262144 },
     "qwen3coder-144k":       { "label": "Qwen3-Coder 30B-A3B",                "ctx": 147456 },
@@ -16,13 +17,16 @@
     "katcoder25-35b-256k":   { "label": "KAT-Coder V2.5 35B-A3B",             "ctx": 262144 },
     "aquila-mini-35b-256k":  { "label": "XYZ-Aquila-mini 35B-A3B",            "ctx": 262144 },
     "laguna-s21-118b-128k":  { "label": "Laguna S 2.1 118B-A9B",              "ctx": 131072 },
-    "fara15-27b-192k":       { "label": "Fara 1.5 27B",                       "ctx": 196608 }
+    "fara15-27b-192k":       { "label": "Fara 1.5 27B",                       "ctx": 196608 },
+    "inkling2-mini-256k":    { "label": "Inkling 2 Mini 26B-A5B",             "ctx": 262144 }
   },
 
   "task_alias": {
-    "heavy":     "qwen38-27b-192k",
+    "heavy":     "qwen4-35b-256k",
+    "heavy_alt": "qwen38-27b-192k",
+    "docs":      "qwen38-27b-192k",
     "coder":     "qwen3coder-144k",
-    "review":    "qwen3coder-144k",
+    "review":    "qwen4-35b-256k",
     "agentic":   "museglimmer-30b-128k",
     "creative":  "ornith-35b-256k",
     "research":  "nemotron35-light-256k",
@@ -37,7 +41,8 @@
     "h7":  "devstral2-24b-128k",
     "h8":  "katcoder25-35b-256k",
     "h9":  "aquila-mini-35b-256k",
-    "off1": "laguna-s21-118b-128k"
+    "off1": "laguna-s21-118b-128k",
+    "h10": "inkling2-mini-256k"
   },
 
   "launchers": {
@@ -48,6 +53,7 @@
             "heading": "Coding",
             "rows": [
               { "key": "1", "label": "Heavy coding", "slot": "heavy" },
+              { "key": "10", "label": "Heavy coding (Qwen3.8)", "slot": "heavy_alt" },
               { "key": "2", "label": "Light coding", "slot": "coder" },
               { "key": "3", "label": "Code review",  "slot": "review" }
             ]
@@ -55,7 +61,7 @@
           {
             "heading": "Writing & Documents",
             "rows": [
-              { "key": "4", "label": "Technical docs",   "slot": "heavy" },
+              { "key": "4", "label": "Technical docs",   "slot": "docs" },
               { "key": "5", "label": "Creative writing", "slot": "creative" },
               { "key": "6", "label": "Office documents", "slot": "agentic", "office": true }
             ]
@@ -104,7 +110,8 @@
               { "key": "6",  "label": "Ornith-1.0-35B",         "slot": "h6" },
               { "key": "7",  "label": "Devstral Small 2 24B",   "slot": "h7" },
               { "key": "8",  "label": "KAT-Coder V2.5 35B-A3B", "slot": "h8" },
-              { "key": "9",  "label": "XYZ-Aquila-mini 35B",    "slot": "h9" }
+              { "key": "9",  "label": "XYZ-Aquila-mini 35B",    "slot": "h9" },
+              { "key": "12", "label": "Inkling 2 Mini 26B-A5B", "slot": "h10", "note": "(experimental, vs Qwen4)" }
             ]
           },
           {

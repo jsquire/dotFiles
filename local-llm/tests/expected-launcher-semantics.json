@@ -1,9 +1,10 @@
 {
   "local": {
     "production": {
-      "1": "qwen38-27b-192k",
+      "1": "qwen4-35b-256k",
+      "10": "qwen38-27b-192k",
       "2": "qwen3coder-144k",
-      "3": "qwen3coder-144k",
+      "3": "qwen4-35b-256k",
       "4": "qwen38-27b-192k",
       "5": "ornith-35b-256k",
       "6": "museglimmer-30b-128k",
@@ -21,6 +22,7 @@
       "7": "devstral2-24b-128k",
       "8": "katcoder25-35b-256k",
       "9": "aquila-mini-35b-256k",
+      "12": "inkling2-mini-256k",
       "10": "laguna-s21-118b-128k"
     },
     "windows_experimental": {

@@ -18,11 +18,12 @@ Single-user AI assistant on Windows with Ollama, Copilot CLI, MCP, and local ima
 | **Copilot roster extension** | Native `/local`, `/server`, and dynamic OpenRouter `/cloud` | Journaled user extension |
 | **imagegen MCP** | Image-generation tool for Copilot CLI (Office authoring is a skill, not MCP) | Isolated Python venv |
 
-### Models — RTX 5090 (~135 GB disk)
+### Models — RTX 5090 (~175 GB disk)
 
 | Model | Launcher alias | Base tag | Task |
 |-------|----------------|----------|------|
-| Qwen3.8 27B dense | `qwen38-27b-192k` | `qwen3.8:27b` | Heavy coding (default), tech docs |
+| Qwen4 35B-A3B | `qwen4-35b-256k` | `qwen4:35b-a3b-q4_K_M` | Heavy coding (default), code review. Needs Ollama 0.40.21 or later. About 31.4 GB VRAM at 256K, so little headroom |
+| Qwen3.8 27B dense | `qwen38-27b-192k` | `qwen3.8:27b` | Heavy coding alternative (192K window), tech docs |
 | Fara 1.5 27B dense | `fara15-27b-192k` | `hf.co/bartowski/Fara1.5-27B-GGUF:Q4_K_M` | Computer use / GUI agent (vision + tools) |
 | Qwen3-Coder 30B-A3B | `qwen3coder-144k` | `qwen3-coder:30b` | Light coding / code review |
 | Muse Glimmer 30B DFlash (Meta) | `museglimmer-30b-128k` | `muse-glimmer:30b-q4_K_M-dflash` | Agentic / all MCP+tools / Office authoring (vision + tools + thinking) |
@@ -46,7 +47,7 @@ cd local-llm\windows
 .\install-windows.ps1 --help
 ```
 
-> **Note:** The default 5090 roster downloads ~135 GB of models. Use `-ModelPath` to store them on a fast secondary drive (SSD/NVMe) instead of filling your OS drive. The script sets `OLLAMA_MODELS` environment variable and restarts Ollama automatically.
+> **Note:** The default 5090 roster downloads ~175 GB of models. Use `-ModelPath` to store them on a fast secondary drive (SSD/NVMe) instead of filling your OS drive. The script sets `OLLAMA_MODELS` environment variable and restarts Ollama automatically.
 
 ### Install Options
 
@@ -140,15 +141,16 @@ alias to skip the picker entirely.
 
 ```
 copilot-local                    # Interactive picker
-copilot-local qwen38-27b-192k    # Skip picker, use a specific model
+copilot-local qwen4-35b-256k:latest   # Skip picker, use a specific model (the tag is required)
 ```
 
 **Local — task profiles (RTX 5090):**
 ```
   Coding
-    [1] Heavy coding       qwen38-27b-192k
-    [2] Light coding       qwen3coder-144k
-    [3] Code review        qwen3coder-144k
+    [1]  Heavy coding            qwen4-35b-256k
+    [10] Heavy coding (Qwen3.8)  qwen38-27b-192k
+    [2]  Light coding            qwen3coder-144k
+    [3]  Code review             qwen4-35b-256k
     
   Writing & Documents
     [4] Technical docs     qwen38-27b-192k
@@ -167,7 +169,7 @@ copilot-local qwen38-27b-192k    # Skip picker, use a specific model
 
 **Local — Experimental** swaps in the heavy-coding bench (Qwen3.6 35B-A3B, scheduled for retirement
 during the next monthly sweep; Qwen3-Coder 30B-A3B, Muse Glimmer 30B, North Mini
-Code, Nemotron 3.5 Lightning, Ornith-1.0-35B, Devstral Small 2, …) with MCP off. **Squire-Server** appears
+Code, Nemotron 3.5 Lightning, Ornith-1.0-35B, Devstral Small 2, Inkling 2 Mini 26B-A5B (key 12, experimental challenger to Qwen4), …) with MCP off. **Squire-Server** appears
 when the `server` provider is enabled and targets the CachyOS vLLM box.
 
 The Squire-Server page also advertises the on-demand vLLM evaluation modes in their task

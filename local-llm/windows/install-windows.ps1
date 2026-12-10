@@ -167,8 +167,9 @@ if ($Help) {
     -SquireServerIP <ip>     vLLM server address (default: 192.168.1.99)
 
   GPU TIER:
-    -OllamaModels 5090      (default) RTX 5090 (32GB) — the seven production models, ~130 GB:
-                              qwen38-27b-192k       Heavy coding / technical docs (Qwen3.8 27B)
+    -OllamaModels 5090      (default) RTX 5090 (32GB) — the eight production models, ~170 GB:
+                              qwen4-35b-256k        Heavy coding / code review (Qwen4 35B-A3B)
+                              qwen38-27b-192k       Heavy coding alternative / technical docs (Qwen3.8 27B)
                               fara15-27b-192k       Computer use / GUI agent (Fara 1.5 27B)
                               qwen3coder-144k       Light coding / review (Qwen3-Coder 30B)
                               museglimmer-30b-128k  Agentic / all MCP+tools (Muse Glimmer 30B)
@@ -180,8 +181,8 @@ if ($Help) {
     -OllamaHost <url>    Optional extra remote Ollama provider (not required for Client mode)
                          Example: http://192.168.1.100:11434
     -TestProfiles        RTX 5090 side-by-side bench: installs the heavy-coding contenders
-                         (qwen3.8 27B, qwen3.6 35B-A3B, fara 1.5 27B, qwen3-coder, muse-glimmer 30B,
-                         qwen3 8B + the bench additions North Mini Code 1.0, Nemotron 3.5
+                         (qwen4 35B-A3B, qwen3.8 27B, qwen3.6 35B-A3B, fara 1.5 27B, qwen3-coder, muse-glimmer 30B,
+                         qwen3 8B + the bench additions Inkling 2 Mini, North Mini Code 1.0, Nemotron 3.5
                          Lightning 30B-A3B, Ornith-1.0-35B, Devstral Small 2 24B, KAT-Coder
                          V2.5 35B-A3B, XYZ-Aquila-mini 35B, Laguna S 2.1 118B) and their
                          launcher aliases (qwen38-27b-192k/qwen36-35b-256k/qwen3coder-144k/museglimmer-30b-128k/
@@ -296,7 +297,9 @@ $script:Warnings = @()
 
 # Known model descriptions for progress display
 $KnownModelDescriptions = @{
-    "qwen3.8:27b"     = "Qwen3.8 27B, heavy coding / technical docs (192k ctx), ~17 GB"
+    "qwen3.8:27b"     = "Qwen3.8 27B, heavy coding alternative / technical docs (192k ctx), ~17 GB"
+    "qwen4:35b-a3b-q4_K_M" = "Qwen4 35B-A3B (Alibaba, Apache 2.0), heavy coding / code review, vision + tools + thinking (256k ctx, requires Ollama 0.40.21 or later), ~37 GB"
+    "inkling-2-mini:26b-a5b" = "Inkling 2 Mini 26B-A5B (Thinking Machines), experimental heavy-coding bench versus Qwen4 (256k ctx, requires Ollama 0.40.18 or later), ~19 GB"
     "qwen3.6:35b"     = "Qwen3.6 35B-A3B MoE, experimental pending retirement at the next monthly sweep (256k ctx), ~22 GB"
     "hf.co/bartowski/Fara1.5-27B-GGUF:Q4_K_M" = "Fara 1.5 27B (Microsoft, MIT): computer-use / GUI agent, vision + tools (192k ctx), ~17 GB"
     "qwen3-coder:30b" = "Qwen3-Coder 30B-A3B MoE — light coding / review (144k ctx), ~18 GB"
@@ -312,6 +315,7 @@ $KnownModelDescriptions = @{
 # with the local model aliases. -TestProfiles is a SUPERSET that adds the bench contenders.
 $ProductionModels = [ordered]@{
     "qwen3.8:27b"     = $KnownModelDescriptions["qwen3.8:27b"]
+    "qwen4:35b-a3b-q4_K_M" = $KnownModelDescriptions["qwen4:35b-a3b-q4_K_M"]
     "hf.co/bartowski/Fara1.5-27B-GGUF:Q4_K_M" = $KnownModelDescriptions["hf.co/bartowski/Fara1.5-27B-GGUF:Q4_K_M"]
     "qwen3-coder:30b" = $KnownModelDescriptions["qwen3-coder:30b"]
     "muse-glimmer:30b-q4_K_M-dflash" = $KnownModelDescriptions["muse-glimmer:30b-q4_K_M-dflash"]
@@ -322,8 +326,8 @@ $ProductionModels = [ordered]@{
 
 $ProfileDefinitions = @{
     "5090" = @{
-        Description = "RTX 5090 (32GB) — the seven production models used by the launcher"
-        RequiredGB = 130
+        Description = "RTX 5090 (32GB) — the eight production models used by the launcher"
+        RequiredGB = 170
         Models = $ProductionModels
     }
     # 5090 side-by-side test profile (-TestProfiles). ~1TB model storage, so every
@@ -334,7 +338,9 @@ $ProfileDefinitions = @{
         Description = "RTX 5090 (32GB) — side-by-side model bench (~1TB model storage)"
         RequiredGB = 400
         Models = [ordered]@{
-            "qwen3.8:27b"      = "Qwen3.8 27B, heavy coding / technical docs (192k ctx), ~17 GB"
+            "qwen3.8:27b"      = "Qwen3.8 27B, heavy coding alternative / technical docs (192k ctx), ~17 GB"
+            "qwen4:35b-a3b-q4_K_M" = $KnownModelDescriptions["qwen4:35b-a3b-q4_K_M"]
+            "inkling-2-mini:26b-a5b" = $KnownModelDescriptions["inkling-2-mini:26b-a5b"]
             "qwen3.6:35b"      = "Qwen3.6 35B-A3B MoE, experimental pending retirement at the next monthly sweep (256k ctx), ~22 GB"
             "hf.co/bartowski/Fara1.5-27B-GGUF:Q4_K_M" = "Fara 1.5 27B (Microsoft, MIT): computer-use / GUI agent bench (192k ctx), ~17 GB"
             "qwen3-coder:30b"  = "Qwen3-Coder 30B-A3B MoE — light coding / review (256k ctx), ~18 GB"
@@ -1437,6 +1443,7 @@ if ($ShouldPullModels) {
             # MTP hf.co tag, so the library base is never pulled; its ctx is set on the alias.
             $numCtxSettings = @{
                 "qwen3.8:27b"     = 196608
+                "qwen4:35b-a3b-q4_K_M" = 262144
                 "qwen3.6:35b"     = 262144
                 "qwen3-coder:30b" = 147456
                 "muse-glimmer:30b-q4_K_M-dflash" = 131072
@@ -1464,7 +1471,11 @@ PARAMETER num_ctx $ctx
             # install is coherent with the roster. Coders get lower temp; the agentic and
             # prose models sit slightly higher.
             $aliasModels = @{
-                # Production heavy-coding and technical-document slot as of 2026-08-23.
+                # Production heavy-coding and code-review slot as of 2026-12-09. Qwen4 passed the
+                # December 2026 evaluation on Ollama 0.40.21 at 262144 context, 100 percent GPU and
+                # about 31.4 GB VRAM (little headroom). Its default thinking effort is high.
+                "qwen4-35b-256k"   = @{ From = "qwen4:35b-a3b-q4_K_M"; Ctx = 262144; Temp = 0.25 }
+                # Heavy-coding alternative and technical-document slot. Kept after Qwen4 was promoted.
                 # Qwen3.8 passed 6/6 coding tasks and gave the cleanest candidate abstentions.
                 # It is capped at 192k because 256k leaves only about 0.7 GiB VRAM free.
                 "qwen38-27b-192k"  = @{ From = "qwen3.8:27b";     Ctx = 196608; Temp = 0.25 }
@@ -1515,6 +1526,9 @@ PARAMETER num_ctx $ctx
                 $aliasModels["katcoder25-35b-256k"]   = @{ From = "hf.co/bartowski/Kwaipilot_KAT-Coder-V2.5-Dev-GGUF:Q4_K_M"; Ctx = 262144; Temp = 0.6 }
                 $aliasModels["aquila-mini-35b-256k"]  = @{ From = "hf.co/bartowski/XYZAILab_XYZ-Aquila-mini-GGUF:Q4_K_M"; Ctx = 262144; Temp = 0.6 }
                 $aliasModels["laguna-s21-118b-128k"]  = @{ From = "hf.co/wimmmm/poolside-Laguna-S-2.1-GGUF:IQ4_XS"; Ctx = 131072; Temp = 0.6 }
+                # 2026-12-09 evaluation: passed coding, tool, retention, review, and vision gates in
+                # small samples. Runs 30.7 GB VRAM at 262144 context. Experimental bench only.
+                $aliasModels["inkling2-mini-256k"]    = @{ From = "inkling-2-mini:26b-a5b"; Ctx = 262144; Temp = 0.25 }
             }
             foreach ($entry in $aliasModels.GetEnumerator()) {
                 $alias = $entry.Key

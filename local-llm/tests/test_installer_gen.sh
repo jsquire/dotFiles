@@ -79,7 +79,13 @@ for page, page_def in d["launchers"]["copilot"].items():
                 ok(ta[slot] in reg, f"{page} row {row.get('key')} alias {ta[slot]!r} missing from registry")
 ok(visible > 0, "generated launcher has no visible rows")
 # tier-specific spot check
-if tier == "5090": ok(ta.get("heavy") == "qwen38-27b-192k", f"5090 heavy alias {ta.get('heavy')}")
+if tier == "5090":
+    ok(ta.get("heavy") == "qwen4-35b-256k", f"5090 heavy alias {ta.get('heavy')}")
+    ok(ta.get("heavy_alt") == "qwen38-27b-192k", f"5090 heavy alternative alias {ta.get('heavy_alt')}")
+    ok(ta.get("review") == "qwen4-35b-256k", f"5090 review alias {ta.get('review')}")
+    ok(ta.get("docs") == "qwen38-27b-192k", f"5090 docs alias {ta.get('docs')}")
+    if tp == "true": ok(ta.get("h10") == "inkling2-mini-256k", f"5090 Inkling bench slot {ta.get('h10')}")
+    else: ok("h10" not in ta, "slot 'h10' should be gated off without --test-profiles")
 if tier == "4090": ok(ta.get("heavy") == "qwen36-27b-96k",  f"4090 heavy alias {ta.get('heavy')}")
 print(f"{label}: {P} passed, {F} failed")
 sys.exit(1 if F else 0)

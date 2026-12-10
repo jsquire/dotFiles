@@ -1668,3 +1668,31 @@ The Qwen NVFP4 tag was removed after Ollama's Windows MLX runner loaded it but c
 first evaluation while resolving an absent absolute cuDNN build path. The official MLX
 runtime component remains installed for a future stable-runtime recheck. No alias, roster,
 or model was changed on the CachyOS 4090 server.
+
+## §BZ. Qwen4 promoted to heavy coding and review; Inkling 2 Mini added to the bench (2026-12-09)
+
+Decision after the December 2026 evaluation on Ollama 0.40.21. Raw artifacts and per-model results were kept in the session workspace, not this repository.
+
+| Role | Before | After |
+|---|---|---|
+| Heavy coding (key 1) | Qwen3.8 27B | Qwen4 35B-A3B (`qwen4-35b-256k`) |
+| Heavy coding alternative (key 10) | none | Qwen3.8 27B (kept, listed after Qwen4) |
+| Code review (key 3) | Qwen3-Coder | Qwen4 35B-A3B |
+| Technical docs (key 4) | Qwen3.8 27B (via heavy) | Qwen3.8 27B (new `docs` slot, unchanged behavior) |
+| Bench (experimental key 12) | none | Inkling 2 Mini 26B-A5B (`inkling2-mini-256k`) |
+
+Evidence, all small samples (2 to 5 per cell):
+
+- Coding 14/15 at high effort and 15/15 at low for Qwen4, against 15/15 for Qwen3.8. The one miss was a cache task that exhausted the 8,192-token output budget. It passed at a 16,384 cap.
+- Seeded review defect found 2/2 by Qwen4 at high effort with no false findings. Qwen3.8 found it 2/2 with one false finding per run. Qwen3-Coder found it 0/2.
+- Context windows. Qwen4 runs 262,144 on Ollama at 100 percent GPU and about 31.4 GB VRAM, so headroom is about 1 GB. That is above Qwen3.8 (196,608) and Qwen3-Coder (147,456). No incumbent window was reduced.
+- Inkling 2 Mini passed coding 6/6, tools 8/8, seeded review 2/2, clean review 0 red, vision 8/8, and retention at 214K. It was not promoted. It sits on the bench for the user's side-by-side trial.
+- MiniCPM5-15B-A2.5B was rejected (seeded review 0/2, a false finding on the clean snapshot, coding 4/6, text-only in Ollama).
+
+Not changed. Nemotron remains the research model because no candidate beat it on the fabrication trap. Muse remains the agentic and Office model because Qwen4 at low effort looked promising (about 7 s against 36 to 52 s) but the sample was too small. Qwen3.6 remains the H1 rollback entry and its retirement was not approved here.
+
+Effort. The user chose high effort for review and low for coding and Office. The launcher has no effort control, so Ollama's default (high) applies everywhere. Applying low needs a separate launcher or alias change.
+
+Requirements. Qwen4 needs Ollama 0.40.21 or later. Alias parameters are 262,144 context and temperature 0.25.
+
+The CachyOS 5090 tier mirrors this roster. The 4090 tier is unchanged.

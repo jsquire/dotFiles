@@ -16,9 +16,17 @@ def ok(c, m):
         F += 1; print("  FAIL:", m)
 
 reg = lm["registry"]; ta = lm["task_alias"]
-ok(ta.get("heavy") == "qwen38-27b-192k", f"5090 heavy alias {ta.get('heavy')}")
+ok(ta.get("heavy") == "qwen4-35b-256k", f"5090 heavy alias {ta.get('heavy')}")
+ok(ta.get("review") == "qwen4-35b-256k", f"5090 review alias {ta.get('review')}")
+ok(ta.get("heavy_alt") == "qwen38-27b-192k", f"5090 heavy alternative alias {ta.get('heavy_alt')}")
+ok(ta.get("docs") == "qwen38-27b-192k", f"5090 technical docs alias {ta.get('docs')}")
 ok(ta.get("h1") == "qwen36-35b-256k", f"5090 experimental H1 alias {ta.get('h1')}")
 ok(reg.get("qwen38-27b-192k", {}).get("ctx") == 196608, "Qwen3.8 production context is not 192k")
+ok(reg.get("qwen4-35b-256k", {}).get("ctx") == 262144, "Qwen4 production context is not 256k")
+ok(
+    reg["qwen4-35b-256k"]["ctx"] >= max(reg[a]["ctx"] for a in (ta["coder"], ta["heavy_alt"])),
+    "Qwen4 window is smaller than a model it replaces",
+)
 for slot, al in ta.items():
     ok(al in reg, f"task_alias[{slot}]={al} not in registry")
 for lname, ldef in lm["launchers"].items():
